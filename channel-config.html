@@ -1,0 +1,688 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>渠道配置 - 客服管理系统</title>
+    <link rel="stylesheet" href="https://at.alicdn.com/t/font_8d5l8fzk5b87iudi.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: "Alibaba PuHuiTi", "Microsoft YaHei", sans-serif;
+            background-color: #f5f7fa;
+            color: #333;
+        }
+
+        .container {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        .sidebar {
+            width: 240px;
+            background: linear-gradient(180deg, #2c3e50 0%, #34495e 100%);
+            color: white;
+            box-shadow: 2px 0 10px rgba(0,0,0,0.1);
+            position: fixed;
+            height: 100vh;
+            overflow-y: auto;
+        }
+
+        .logo {
+            padding: 20px;
+            text-align: center;
+            border-bottom: 1px solid #34495e;
+        }
+
+        .logo h2 {
+            font-size: 18px;
+            font-weight: 600;
+        }
+
+        .nav-menu {
+            padding: 20px 0;
+        }
+
+        .nav-item {
+            padding: 12px 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            border-left: 3px solid transparent;
+        }
+
+        .nav-item:hover {
+            background-color: #34495e;
+            border-left-color: #3498db;
+        }
+
+        .nav-item.active {
+            background-color: #3498db;
+            border-left-color: #2980b9;
+        }
+
+        .nav-item i {
+            margin-right: 12px;
+            font-size: 16px;
+        }
+
+        .main-content {
+            margin-left: 240px;
+            flex: 1;
+            padding: 20px;
+        }
+
+        .header {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+
+        .header h1 {
+            color: #2c3e50;
+            font-size: 24px;
+            margin-bottom: 8px;
+        }
+
+        .header p {
+            color: #7f8c8d;
+            font-size: 14px;
+        }
+
+        .config-sections {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .config-card {
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        .config-header {
+            padding: 20px;
+            border-bottom: 1px solid #ecf0f1;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .config-header h3 {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .config-header p {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+
+        .config-body {
+            padding: 20px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-label {
+            display: block;
+            font-size: 14px;
+            font-weight: 500;
+            color: #2c3e50;
+            margin-bottom: 8px;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 14px;
+            transition: border-color 0.3s ease;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: #3498db;
+            box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.1);
+        }
+
+        .form-textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 14px;
+            resize: vertical;
+            min-height: 80px;
+            transition: border-color 0.3s ease;
+        }
+
+        .form-textarea:focus {
+            outline: none;
+            border-color: #3498db;
+            box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.1);
+        }
+
+        .radio-group {
+            display: flex;
+            gap: 20px;
+            margin-top: 8px;
+        }
+
+        .radio-item {
+            display: flex;
+            align-items: center;
+            cursor: pointer;
+        }
+
+        .radio-item input[type="radio"] {
+            margin-right: 8px;
+        }
+
+        .checkbox-group {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-top: 8px;
+        }
+
+        .checkbox-item {
+            display: flex;
+            align-items: center;
+            cursor: pointer;
+        }
+
+        .checkbox-item input[type="checkbox"] {
+            margin-right: 8px;
+        }
+
+        .color-picker {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+            margin-top: 8px;
+        }
+
+        .color-input {
+            width: 50px;
+            height: 40px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        .color-preview {
+            width: 100px;
+            height: 40px;
+            border-radius: 6px;
+            border: 1px solid #ddd;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            color: white;
+            font-weight: 500;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .btn-primary {
+            background-color: #3498db;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background-color: #2980b9;
+        }
+
+        .btn-success {
+            background-color: #27ae60;
+            color: white;
+        }
+
+        .btn-success:hover {
+            background-color: #229954;
+        }
+
+        .btn-secondary {
+            background-color: #95a5a6;
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background-color: #7f8c8d;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 12px;
+            margin-top: 20px;
+        }
+
+        .switch {
+            position: relative;
+            width: 50px;
+            height: 24px;
+            background-color: #bdc3c7;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+        }
+
+        .switch.active {
+            background-color: #27ae60;
+        }
+
+        .switch::after {
+            content: '';
+            position: absolute;
+            top: 2px;
+            left: 2px;
+            width: 20px;
+            height: 20px;
+            background-color: white;
+            border-radius: 50%;
+            transition: transform 0.3s ease;
+        }
+
+        .switch.active::after {
+            transform: translateX(26px);
+        }
+
+        .switch-container {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-top: 8px;
+        }
+
+        .switch-label {
+            font-size: 14px;
+            color: #2c3e50;
+        }
+
+        .notification-settings {
+            background: #f8f9fa;
+            border: 1px solid #e9ecef;
+            border-radius: 6px;
+            padding: 16px;
+            margin-top: 12px;
+        }
+
+        .notification-title {
+            font-size: 14px;
+            font-weight: 500;
+            color: #2c3e50;
+            margin-bottom: 12px;
+        }
+
+        .notification-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 0;
+            border-bottom: 1px solid #e9ecef;
+        }
+
+        .notification-item:last-child {
+            border-bottom: none;
+        }
+
+        .notification-text {
+            font-size: 13px;
+            color: #495057;
+        }
+
+        @media (max-width: 768px) {
+            .sidebar {
+                transform: translateX(-100%);
+                transition: transform 0.3s ease;
+            }
+
+            .main-content {
+                margin-left: 0;
+            }
+
+            .config-sections {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="sidebar">
+            <div class="logo">
+                <h2>客服管理系统</h2>
+            </div>
+            <div class="nav-menu">
+                <div class="nav-item" onclick="location.href='index.html'">
+                    <i class="iconfont icon-dashboard"></i>
+                    仪表盘
+                </div>
+                <div class="nav-item" onclick="location.href='channel-settings.html'">
+                    <i class="iconfont icon-setting"></i>
+                    在线渠道设置
+                </div>
+                <div class="nav-item active" onclick="location.href='channel-config.html'">
+                    <i class="iconfont icon-config"></i>
+                    渠道配置
+                </div>
+                <div class="nav-item" onclick="location.href='robot-maintenance.html'">
+                    <i class="iconfont icon-robot"></i>
+                    机器人维护
+                </div>
+                <div class="nav-item" onclick="location.href='statistics.html'">
+                    <i class="iconfont icon-chart"></i>
+                    数据统计
+                </div>
+            </div>
+        </div>
+
+        <div class="main-content">
+            <div class="header">
+                <h1>渠道配置</h1>
+                <p>配置各渠道的接待方式、机器人设置、人工设置和访客端设置</p>
+            </div>
+
+            <div class="config-sections">
+                <!-- 接待方式配置 -->
+                <div class="config-card">
+                    <div class="config-header">
+                        <h3><i class="iconfont icon-service"></i> 接待方式配置</h3>
+                        <p>设置客服接待的优先级和分配策略</p>
+                    </div>
+                    <div class="config-body">
+                        <div class="form-group">
+                            <label class="form-label">接待方式</label>
+                            <div class="radio-group">
+                                <label class="radio-item">
+                                    <input type="radio" name="service_mode" value="human_only">
+                                    <span>仅人工</span>
+                                </label>
+                                <label class="radio-item">
+                                    <input type="radio" name="service_mode" value="robot_only">
+                                    <span>仅机器人</span>
+                                </label>
+                                <label class="radio-item">
+                                    <input type="radio" name="service_mode" value="robot_first" checked>
+                                    <span>机器人优先</span>
+                                </label>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">转人工热词</label>
+                            <textarea class="form-textarea" placeholder="请输入转人工热词，每行一个">人工客服
+转人工
+联系客服
+人工服务
+我要人工</textarea>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">转人工超时设置（秒）</label>
+                            <input type="number" class="form-input" value="30" min="10" max="300">
+                        </div>
+                        <div class="action-buttons">
+                            <button class="btn btn-success">保存配置</button>
+                            <button class="btn btn-secondary">重置</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 机器人设置 -->
+                <div class="config-card">
+                    <div class="config-header">
+                        <h3><i class="iconfont icon-robot"></i> 机器人设置</h3>
+                        <p>配置智能机器人的行为和回复策略</p>
+                    </div>
+                    <div class="config-body">
+                        <div class="form-group">
+                            <label class="form-label">机器人选择</label>
+                            <select class="form-input">
+                                <option value="robot_001">智能客服助手-001</option>
+                                <option value="robot_002">专业客服机器人-002</option>
+                                <option value="robot_003">多语言客服-003</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">机器人欢迎语</label>
+                            <textarea class="form-textarea" placeholder="请输入机器人欢迎语">您好！我是您的智能客服助手，很高兴为您服务。请问有什么可以帮助您的吗？</textarea>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">机器人追加答复</label>
+                            <textarea class="form-textarea" placeholder="请输入机器人追加答复内容">如果我的回答没有解决您的问题，您可以随时输入"转人工"联系我们的专业客服人员。</textarea>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">常见问题来源</label>
+                            <div class="checkbox-group">
+                                <label class="checkbox-item">
+                                    <input type="checkbox" checked>
+                                    <span>知识库</span>
+                                </label>
+                                <label class="checkbox-item">
+                                    <input type="checkbox" checked>
+                                    <span>历史对话</span>
+                                </label>
+                                <label class="checkbox-item">
+                                    <input type="checkbox">
+                                    <span>外部API</span>
+                                </label>
+                                <label class="checkbox-item">
+                                    <input type="checkbox" checked>
+                                    <span>产品文档</span>
+                                </label>
+                            </div>
+                        </div>
+                        <div class="action-buttons">
+                            <button class="btn btn-success">保存配置</button>
+                            <button class="btn btn-secondary">重置</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 人工设置 -->
+                <div class="config-card">
+                    <div class="config-header">
+                        <h3><i class="iconfont icon-user"></i> 人工设置</h3>
+                        <p>配置人工客服的工作流程和转接规则</p>
+                    </div>
+                    <div class="config-body">
+                        <div class="form-group">
+                            <label class="form-label">对应咨询人工渠道</label>
+                            <select class="form-input">
+                                <option value="channel_001">客服组A - 产品咨询</option>
+                                <option value="channel_002">客服组B - 技术支持</option>
+                                <option value="channel_003">客服组C - 售后服务</option>
+                                <option value="channel_004">客服组D - 投诉处理</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">转人工热词设置</label>
+                            <textarea class="form-textarea" placeholder="请输入转人工热词，每行一个">人工客服
+转人工
+联系客服
+人工服务
+我要人工
+找真人</textarea>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">转人工超时设置（秒）</label>
+                            <input type="number" class="form-input" value="30" min="10" max="300">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">工作时段设置</label>
+                            <div class="checkbox-group">
+                                <label class="checkbox-item">
+                                    <input type="checkbox" checked>
+                                    <span>周一至周五 9:00-18:00</span>
+                                </label>
+                                <label class="checkbox-item">
+                                    <input type="checkbox" checked>
+                                    <span>周六 9:00-17:00</span>
+                                </label>
+                                <label class="checkbox-item">
+                                    <input type="checkbox">
+                                    <span>周日 10:00-16:00</span>
+                                </label>
+                                <label class="checkbox-item">
+                                    <input type="checkbox">
+                                    <span>节假日 10:00-15:00</span>
+                                </label>
+                            </div>
+                        </div>
+                        <div class="action-buttons">
+                            <button class="btn btn-success">保存配置</button>
+                            <button class="btn btn-secondary">重置</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 访客端设置 -->
+                <div class="config-card">
+                    <div class="config-header">
+                        <h3><i class="iconfont icon-visitor"></i> 访客端设置</h3>
+                        <p>自定义访客端界面的主题和组件样式</p>
+                    </div>
+                    <div class="config-body">
+                        <div class="form-group">
+                            <label class="form-label">主题色配置</label>
+                            <div class="color-picker">
+                                <input type="color" class="color-input" value="#3498db" onchange="updateColorPreview(this)">
+                                <div class="color-preview" style="background-color: #3498db;">#3498db</div>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">聊天框组件配置</label>
+                            <div class="checkbox-group">
+                                <label class="checkbox-item">
+                                    <input type="checkbox" checked>
+                                    <span>显示头像</span>
+                                </label>
+                                <label class="checkbox-item">
+                                    <input type="checkbox" checked>
+                                    <span>显示时间戳</span>
+                                </label>
+                                <label class="checkbox-item">
+                                    <input type="checkbox" checked>
+                                    <span>显示输入状态</span>
+                                </label>
+                                <label class="checkbox-item">
+                                    <input type="checkbox">
+                                    <span>显示表情选择器</span>
+                                </label>
+                                <label class="checkbox-item">
+                                    <input type="checkbox" checked>
+                                    <span>显示文件上传</span>
+                                </label>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">聊天框位置</label>
+                            <select class="form-input">
+                                <option value="bottom_right">右下角</option>
+                                <option value="bottom_left">左下角</option>
+                                <option value="center_right">右侧中间</option>
+                                <option value="center_left">左侧中间</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">聊天框大小</label>
+                            <select class="form-input">
+                                <option value="small">小尺寸 (300x400)</option>
+                                <option value="medium" selected>中尺寸 (350x450)</option>
+                                <option value="large">大尺寸 (400x500)</option>
+                                <option value="custom">自定义尺寸</option>
+                            </select>
+                        </div>
+                        <div class="action-buttons">
+                            <button class="btn btn-success">保存配置</button>
+                            <button class="btn btn-secondary">重置</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 会话通告栏设置 -->
+                <div class="config-card">
+                    <div class="config-header">
+                        <h3><i class="iconfont icon-notification"></i> 会话通告栏设置</h3>
+                        <p>配置会话过程中的通知和提醒功能</p>
+                    </div>
+                    <div class="config-body">
+                        <div class="form-group">
+                            <label class="form-label">启用会话通告栏</label>
+                            <div class="switch-container">
+                                <div class="switch active" onclick="toggleSwitch(this)"></div>
+                                <span class="switch-label">启用通告栏功能</span>
+                            </div>
+                        </div>
+                        <div class="notification-settings">
+                            <div class="notification-title">通知设置</div>
+                            <div class="notification-item">
+                                <span class="notification-text">新消息提醒</span>
+                                <div class="switch active" onclick="toggleSwitch(this)"></div>
+                            </div>
+                            <div class="notification-item">
+                                <span class="notification-text">客服上线提醒</span>
+                                <div class="switch active" onclick="toggleSwitch(this)"></div>
+                            </div>
+                            <div class="notification-item">
+                                <span class="notification-text">系统维护通知</span>
+                                <div class="switch" onclick="toggleSwitch(this)"></div>
+                            </div>
+                            <div class="notification-item">
+                                <span class="notification-text">满意度调查</span>
+                                <div class="switch active" onclick="toggleSwitch(this)"></div>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">通告栏内容</label>
+                            <textarea class="form-textarea" placeholder="请输入通告栏显示的内容">欢迎使用我们的客服系统！我们的服务时间为周一至周五 9:00-18:00，如有紧急问题请拨打客服热线：400-123-4567</textarea>
+                        </div>
+                        <div class="action-buttons">
+                            <button class="btn btn-success">保存配置</button>
+                            <button class="btn btn-secondary">重置</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function updateColorPreview(input) {
+            const preview = input.nextElementSibling;
+            preview.style.backgroundColor = input.value;
+            preview.textContent = input.value;
+        }
+
+        function toggleSwitch(switchElement) {
+            switchElement.classList.toggle('active');
+        }
+    </script>
+</body>
+</html>
+

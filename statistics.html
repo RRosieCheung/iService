@@ -1,0 +1,899 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>数据统计 - 客服管理系统</title>
+    <link rel="stylesheet" href="https://at.alicdn.com/t/font_8d5l8fzk5b87iudi.css">
+    <script src="https://cdn.jsdelivr.net/npm/echarts@5.4.3/dist/echarts.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: "Alibaba PuHuiTi", "Microsoft YaHei", sans-serif;
+            background-color: #f5f7fa;
+            color: #333;
+        }
+
+        .container {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        .sidebar {
+            width: 240px;
+            background: linear-gradient(180deg, #2c3e50 0%, #34495e 100%);
+            color: white;
+            box-shadow: 2px 0 10px rgba(0,0,0,0.1);
+            position: fixed;
+            height: 100vh;
+            overflow-y: auto;
+        }
+
+        .logo {
+            padding: 20px;
+            text-align: center;
+            border-bottom: 1px solid #34495e;
+        }
+
+        .logo h2 {
+            font-size: 18px;
+            font-weight: 600;
+        }
+
+        .nav-menu {
+            padding: 20px 0;
+        }
+
+        .nav-item {
+            padding: 12px 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            border-left: 3px solid transparent;
+        }
+
+        .nav-item:hover {
+            background-color: #34495e;
+            border-left-color: #3498db;
+        }
+
+        .nav-item.active {
+            background-color: #3498db;
+            border-left-color: #2980b9;
+        }
+
+        .nav-item i {
+            margin-right: 12px;
+            font-size: 16px;
+        }
+
+        .main-content {
+            margin-left: 240px;
+            flex: 1;
+            padding: 20px;
+        }
+
+        .header {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+
+        .header h1 {
+            color: #2c3e50;
+            font-size: 24px;
+            margin-bottom: 8px;
+        }
+
+        .header p {
+            color: #7f8c8d;
+            font-size: 14px;
+        }
+
+        .stats-overview {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 24px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            transition: transform 0.3s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-2px);
+        }
+
+        .stat-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+
+        .stat-title {
+            font-size: 14px;
+            color: #7f8c8d;
+            font-weight: 500;
+        }
+
+        .stat-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            color: white;
+        }
+
+        .stat-value {
+            font-size: 28px;
+            font-weight: 600;
+            color: #2c3e50;
+            margin-bottom: 4px;
+        }
+
+        .stat-change {
+            font-size: 12px;
+            color: #27ae60;
+        }
+
+        .stat-change.negative {
+            color: #e74c3c;
+        }
+
+        .charts-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(500px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .chart-card {
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        .chart-header {
+            padding: 20px;
+            border-bottom: 1px solid #ecf0f1;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .chart-header h3 {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .chart-header p {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+
+        .chart-body {
+            padding: 20px;
+        }
+
+        .chart-container {
+            width: 100%;
+            height: 400px;
+        }
+
+        .data-table {
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+
+        .table-header {
+            padding: 20px;
+            border-bottom: 1px solid #ecf0f1;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .table-header h3 {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .table-header p {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+
+        .table-container {
+            overflow-x: auto;
+        }
+
+        .data-table table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .data-table th,
+        .data-table td {
+            padding: 12px 16px;
+            text-align: left;
+            border-bottom: 1px solid #ecf0f1;
+        }
+
+        .data-table th {
+            background-color: #f8f9fa;
+            font-weight: 600;
+            color: #2c3e50;
+            font-size: 14px;
+        }
+
+        .data-table td {
+            font-size: 14px;
+            color: #495057;
+        }
+
+        .data-table tr:hover {
+            background-color: #f8f9fa;
+        }
+
+        .filter-section {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+
+        .filter-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: #2c3e50;
+            margin-bottom: 16px;
+        }
+
+        .filter-controls {
+            display: flex;
+            gap: 16px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .filter-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .filter-label {
+            font-size: 14px;
+            font-weight: 500;
+            color: #2c3e50;
+        }
+
+        .filter-input {
+            padding: 8px 12px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+
+        .filter-input:focus {
+            outline: none;
+            border-color: #3498db;
+        }
+
+        .btn {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 4px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary {
+            background-color: #3498db;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background-color: #2980b9;
+        }
+
+        .btn-secondary {
+            background-color: #95a5a6;
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background-color: #7f8c8d;
+        }
+
+        .export-section {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+
+        .export-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: #2c3e50;
+            margin-bottom: 16px;
+        }
+
+        .export-buttons {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .btn-success {
+            background-color: #27ae60;
+            color: white;
+        }
+
+        .btn-success:hover {
+            background-color: #229954;
+        }
+
+        .btn-warning {
+            background-color: #f39c12;
+            color: white;
+        }
+
+        .btn-warning:hover {
+            background-color: #e67e22;
+        }
+
+        @media (max-width: 768px) {
+            .sidebar {
+                transform: translateX(-100%);
+                transition: transform 0.3s ease;
+            }
+
+            .main-content {
+                margin-left: 0;
+            }
+
+            .charts-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .stats-overview {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .filter-controls {
+                flex-direction: column;
+                align-items: stretch;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="sidebar">
+            <div class="logo">
+                <h2>客服管理系统</h2>
+            </div>
+            <div class="nav-menu">
+                <div class="nav-item" onclick="location.href='index.html'">
+                    <i class="iconfont icon-dashboard"></i>
+                    仪表盘
+                </div>
+                <div class="nav-item" onclick="location.href='channel-settings.html'">
+                    <i class="iconfont icon-setting"></i>
+                    在线渠道设置
+                </div>
+                <div class="nav-item" onclick="location.href='channel-config.html'">
+                    <i class="iconfont icon-config"></i>
+                    渠道配置
+                </div>
+                <div class="nav-item" onclick="location.href='robot-maintenance.html'">
+                    <i class="iconfont icon-robot"></i>
+                    机器人维护
+                </div>
+                <div class="nav-item active" onclick="location.href='statistics.html'">
+                    <i class="iconfont icon-chart"></i>
+                    数据统计
+                </div>
+            </div>
+        </div>
+
+        <div class="main-content">
+            <div class="header">
+                <h1>数据统计</h1>
+                <p>查看客服系统的详细数据分析和统计报告</p>
+            </div>
+
+            <!-- 数据概览 -->
+            <div class="stats-overview">
+                <div class="stat-card">
+                    <div class="stat-header">
+                        <span class="stat-title">总会话数</span>
+                        <div class="stat-icon" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+                            <i class="iconfont icon-message"></i>
+                        </div>
+                    </div>
+                    <div class="stat-value">12,456</div>
+                    <div class="stat-change">+15.2% 较上月</div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-header">
+                        <span class="stat-title">机器人处理</span>
+                        <div class="stat-icon" style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);">
+                            <i class="iconfont icon-robot"></i>
+                        </div>
+                    </div>
+                    <div class="stat-value">8,923</div>
+                    <div class="stat-change">+22.1% 较上月</div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-header">
+                        <span class="stat-title">人工处理</span>
+                        <div class="stat-icon" style="background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);">
+                            <i class="iconfont icon-user"></i>
+                        </div>
+                    </div>
+                    <div class="stat-value">3,533</div>
+                    <div class="stat-change negative">-8.5% 较上月</div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-header">
+                        <span class="stat-title">平均满意度</span>
+                        <div class="stat-icon" style="background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);">
+                            <i class="iconfont icon-star"></i>
+                        </div>
+                    </div>
+                    <div class="stat-value">4.7</div>
+                    <div class="stat-change">+0.3 较上月</div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-header">
+                        <span class="stat-title">平均响应时间</span>
+                        <div class="stat-icon" style="background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);">
+                            <i class="iconfont icon-time"></i>
+                        </div>
+                    </div>
+                    <div class="stat-value">1.8s</div>
+                    <div class="stat-change">-0.5s 较上月</div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-header">
+                        <span class="stat-title">解决率</span>
+                        <div class="stat-icon" style="background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%);">
+                            <i class="iconfont icon-check"></i>
+                        </div>
+                    </div>
+                    <div class="stat-value">94.2%</div>
+                    <div class="stat-change">+2.1% 较上月</div>
+                </div>
+            </div>
+
+            <!-- 筛选器 -->
+            <div class="filter-section">
+                <div class="filter-title">数据筛选</div>
+                <div class="filter-controls">
+                    <div class="filter-group">
+                        <label class="filter-label">时间范围</label>
+                        <select class="filter-input">
+                            <option value="today">今天</option>
+                            <option value="yesterday">昨天</option>
+                            <option value="week">本周</option>
+                            <option value="month" selected>本月</option>
+                            <option value="quarter">本季度</option>
+                            <option value="year">本年</option>
+                            <option value="custom">自定义</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <label class="filter-label">渠道</label>
+                        <select class="filter-input">
+                            <option value="all">全部渠道</option>
+                            <option value="web">桌面网站</option>
+                            <option value="mobile">移动网站</option>
+                            <option value="dingtalk">钉钉</option>
+                            <option value="wechat">企业微信</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <label class="filter-label">机器人</label>
+                        <select class="filter-input">
+                            <option value="all">全部机器人</option>
+                            <option value="robot_001">智能客服助手-001</option>
+                            <option value="robot_002">专业客服机器人-002</option>
+                            <option value="robot_003">多语言客服-003</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <label class="filter-label">客服</label>
+                        <select class="filter-input">
+                            <option value="all">全部客服</option>
+                            <option value="group_a">客服组A</option>
+                            <option value="group_b">客服组B</option>
+                            <option value="group_c">客服组C</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <label class="filter-label">&nbsp;</label>
+                        <button class="btn btn-primary">应用筛选</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 图表区域 -->
+            <div class="charts-grid">
+                <!-- 会话趋势图 -->
+                <div class="chart-card">
+                    <div class="chart-header">
+                        <h3><i class="iconfont icon-trend"></i> 会话趋势</h3>
+                        <p>显示每日会话数量变化趋势</p>
+                    </div>
+                    <div class="chart-body">
+                        <div id="sessionTrend" class="chart-container"></div>
+                    </div>
+                </div>
+
+                <!-- 渠道分布图 -->
+                <div class="chart-card">
+                    <div class="chart-header">
+                        <h3><i class="iconfont icon-pie"></i> 渠道分布</h3>
+                        <p>各渠道会话量占比分析</p>
+                    </div>
+                    <div class="chart-body">
+                        <div id="channelDistribution" class="chart-container"></div>
+                    </div>
+                </div>
+
+                <!-- 机器人vs人工对比 -->
+                <div class="chart-card">
+                    <div class="chart-header">
+                        <h3><i class="iconfont icon-compare"></i> 机器人vs人工对比</h3>
+                        <p>机器人处理与人工处理的对比分析</p>
+                    </div>
+                    <div class="chart-body">
+                        <div id="robotVsHuman" class="chart-container"></div>
+                    </div>
+                </div>
+
+                <!-- 满意度趋势 -->
+                <div class="chart-card">
+                    <div class="chart-header">
+                        <h3><i class="iconfont icon-satisfaction"></i> 满意度趋势</h3>
+                        <p>用户满意度变化趋势</p>
+                    </div>
+                    <div class="chart-body">
+                        <div id="satisfactionTrend" class="chart-container"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 详细数据表格 -->
+            <div class="data-table">
+                <div class="table-header">
+                    <h3><i class="iconfont icon-table"></i> 详细数据</h3>
+                    <p>查看详细的统计数据记录</p>
+                </div>
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>日期</th>
+                                <th>渠道</th>
+                                <th>总会话</th>
+                                <th>机器人处理</th>
+                                <th>人工处理</th>
+                                <th>平均响应时间</th>
+                                <th>满意度</th>
+                                <th>解决率</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>2024-01-15</td>
+                                <td>桌面网站</td>
+                                <td>1,234</td>
+                                <td>856</td>
+                                <td>378</td>
+                                <td>1.8s</td>
+                                <td>4.7</td>
+                                <td>94.2%</td>
+                            </tr>
+                            <tr>
+                                <td>2024-01-14</td>
+                                <td>移动网站</td>
+                                <td>1,156</td>
+                                <td>789</td>
+                                <td>367</td>
+                                <td>2.1s</td>
+                                <td>4.6</td>
+                                <td>93.8%</td>
+                            </tr>
+                            <tr>
+                                <td>2024-01-13</td>
+                                <td>钉钉</td>
+                                <td>987</td>
+                                <td>654</td>
+                                <td>333</td>
+                                <td>1.9s</td>
+                                <td>4.8</td>
+                                <td>95.1%</td>
+                            </tr>
+                            <tr>
+                                <td>2024-01-12</td>
+                                <td>企业微信</td>
+                                <td>876</td>
+                                <td>567</td>
+                                <td>309</td>
+                                <td>2.3s</td>
+                                <td>4.5</td>
+                                <td>92.7%</td>
+                            </tr>
+                            <tr>
+                                <td>2024-01-11</td>
+                                <td>桌面网站</td>
+                                <td>1,123</td>
+                                <td>745</td>
+                                <td>378</td>
+                                <td>1.7s</td>
+                                <td>4.7</td>
+                                <td>94.5%</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- 导出功能 -->
+            <div class="export-section">
+                <div class="export-title">数据导出</div>
+                <div class="export-buttons">
+                    <button class="btn btn-success">导出Excel</button>
+                    <button class="btn btn-warning">导出PDF报告</button>
+                    <button class="btn btn-primary">导出CSV</button>
+                    <button class="btn btn-secondary">生成图表</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 初始化所有图表
+        function initCharts() {
+            // 会话趋势图
+            const sessionTrend = echarts.init(document.getElementById('sessionTrend'));
+            const sessionOption = {
+                tooltip: {
+                    trigger: 'axis',
+                    axisPointer: {
+                        type: 'cross',
+                        label: {
+                            backgroundColor: '#6a7985'
+                        }
+                    }
+                },
+                legend: {
+                    data: ['总会话', '机器人处理', '人工处理']
+                },
+                grid: {
+                    left: '3%',
+                    right: '4%',
+                    bottom: '3%',
+                    containLabel: true
+                },
+                xAxis: [
+                    {
+                        type: 'category',
+                        boundaryGap: false,
+                        data: ['01-10', '01-11', '01-12', '01-13', '01-14', '01-15', '01-16']
+                    }
+                ],
+                yAxis: [
+                    {
+                        type: 'value'
+                    }
+                ],
+                series: [
+                    {
+                        name: '总会话',
+                        type: 'line',
+                        stack: 'Total',
+                        areaStyle: {},
+                        emphasis: {
+                            focus: 'series'
+                        },
+                        data: [1200, 1320, 1010, 1340, 900, 1234, 1400]
+                    },
+                    {
+                        name: '机器人处理',
+                        type: 'line',
+                        stack: 'Total',
+                        areaStyle: {},
+                        emphasis: {
+                            focus: 'series'
+                        },
+                        data: [820, 932, 901, 934, 1290, 856, 1000]
+                    },
+                    {
+                        name: '人工处理',
+                        type: 'line',
+                        stack: 'Total',
+                        areaStyle: {},
+                        emphasis: {
+                            focus: 'series'
+                        },
+                        data: [380, 388, 109, 406, 610, 378, 400]
+                    }
+                ]
+            };
+            sessionTrend.setOption(sessionOption);
+
+            // 渠道分布图
+            const channelDistribution = echarts.init(document.getElementById('channelDistribution'));
+            const channelOption = {
+                tooltip: {
+                    trigger: 'item',
+                    formatter: '{a} <br/>{b}: {c} ({d}%)'
+                },
+                legend: {
+                    orient: 'vertical',
+                    left: 'left'
+                },
+                series: [
+                    {
+                        name: '渠道分布',
+                        type: 'pie',
+                        radius: ['40%', '70%'],
+                        avoidLabelOverlap: false,
+                        label: {
+                            show: false,
+                            position: 'center'
+                        },
+                        emphasis: {
+                            label: {
+                                show: true,
+                                fontSize: '18',
+                                fontWeight: 'bold'
+                            }
+                        },
+                        labelLine: {
+                            show: false
+                        },
+                        data: [
+                            { value: 1234, name: '桌面网站' },
+                            { value: 1156, name: '移动网站' },
+                            { value: 987, name: '钉钉' },
+                            { value: 876, name: '企业微信' }
+                        ]
+                    }
+                ]
+            };
+            channelDistribution.setOption(channelOption);
+
+            // 机器人vs人工对比图
+            const robotVsHuman = echarts.init(document.getElementById('robotVsHuman'));
+            const robotOption = {
+                tooltip: {
+                    trigger: 'axis',
+                    axisPointer: {
+                        type: 'shadow'
+                    }
+                },
+                legend: {
+                    data: ['机器人处理', '人工处理']
+                },
+                grid: {
+                    left: '3%',
+                    right: '4%',
+                    bottom: '3%',
+                    containLabel: true
+                },
+                xAxis: [
+                    {
+                        type: 'category',
+                        data: ['桌面网站', '移动网站', '钉钉', '企业微信']
+                    }
+                ],
+                yAxis: [
+                    {
+                        type: 'value'
+                    }
+                ],
+                series: [
+                    {
+                        name: '机器人处理',
+                        type: 'bar',
+                        data: [856, 789, 654, 567]
+                    },
+                    {
+                        name: '人工处理',
+                        type: 'bar',
+                        data: [378, 367, 333, 309]
+                    }
+                ]
+            };
+            robotVsHuman.setOption(robotOption);
+
+            // 满意度趋势图
+            const satisfactionTrend = echarts.init(document.getElementById('satisfactionTrend'));
+            const satisfactionOption = {
+                tooltip: {
+                    trigger: 'axis'
+                },
+                grid: {
+                    left: '3%',
+                    right: '4%',
+                    bottom: '3%',
+                    containLabel: true
+                },
+                xAxis: {
+                    type: 'category',
+                    boundaryGap: false,
+                    data: ['01-10', '01-11', '01-12', '01-13', '01-14', '01-15', '01-16']
+                },
+                yAxis: {
+                    type: 'value',
+                    min: 4.0,
+                    max: 5.0
+                },
+                series: [
+                    {
+                        name: '满意度',
+                        type: 'line',
+                        smooth: true,
+                        data: [4.5, 4.6, 4.7, 4.8, 4.6, 4.7, 4.8],
+                        markLine: {
+                            data: [
+                                { type: 'average', name: '平均值' }
+                            ]
+                        }
+                    }
+                ]
+            };
+            satisfactionTrend.setOption(satisfactionOption);
+
+            // 响应式处理
+            window.addEventListener('resize', function() {
+                sessionTrend.resize();
+                channelDistribution.resize();
+                robotVsHuman.resize();
+                satisfactionTrend.resize();
+            });
+        }
+
+        // 页面加载完成后初始化图表
+        document.addEventListener('DOMContentLoaded', function() {
+            initCharts();
+        });
+    </script>
+</body>
+</html>
+
